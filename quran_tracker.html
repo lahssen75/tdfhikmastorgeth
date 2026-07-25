@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراقب التكرار القرآني</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --primary: #0d6b4e;
+    --primary-light: #1a8c6a;
+    --primary-dark: #09543d;
+    --accent: #c9a84c;
+    --accent-light: #e8d5a3;
+    --bg: #f5f0e6;
+    --bg-card: #fffdf7;
+    --bg-dark: #0a3d2e;
+    --text: #2c2c2c;
+    --text-light: #6b6b6b;
+    --border: #d4c9b0;
+    --success: #2e7d32;
+    --warning: #f57c00;
+    --danger: #c62828;
+    --info: #1565c0;
+    --shadow: 0 4px 20px rgba(13,107,78,0.12);
+    --shadow-lg: 0 8px 30px rgba(13,107,78,0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary) 100%);
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  .header h1 {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+  .header p {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-top: 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-tabs {
+    display: flex;
+    background: white;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .nav-tab:hover { color: var(--primary); background: rgba(13,107,78,0.04); }
+  .nav-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: rgba(13,107,78,0.06);
+  }
+  .nav-tab span { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  .card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(212,201,176,0.4);
+  }
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon { font-size: 1.4rem; }
+
+  .user-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .user-chip {
+    padding: 8px 18px;
+    border-radius: 50px;
+    background: white;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .user-chip:hover { border-color: var(--primary-light); color: var(--primary); }
+  .user-chip.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 2px 10px rgba(13,107,78,0.3);
+  }
+  .user-chip .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .user-chip.active .avatar { background: var(--accent-light); color: var(--primary-dark); }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .mode-btn {
+    padding: 16px 8px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .mode-btn:hover { border-color: var(--primary-light); transform: translateY(-2px); }
+  .mode-btn.active {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, rgba(13,107,78,0.08), rgba(13,107,78,0.02));
+    box-shadow: 0 4px 15px rgba(13,107,78,0.15);
+  }
+  .mode-btn .mode-icon { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+  .mode-btn .mode-label { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .mode-btn .mode-desc { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+
+  .range-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .range-label { font-weight: 600; color: var(--text-light); font-size: 0.85rem; }
+  .range-select {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .range-select:focus { outline: none; border-color: var(--primary); }
+  .range-arrow { font-size: 1.5rem; color: var(--primary); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .stat-box:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .heatmap {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .heatmap-day {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .heatmap-day:hover { transform: scale(1.15); z-index: 2; }
+  .heatmap-day.empty { background: transparent; cursor: default; }
+  .heatmap-day.level-0 { background: #e8e4dc; color: #999; }
+  .heatmap-day.level-1 { background: #c8e6c9; color: #2e7d32; }
+  .heatmap-day.level-2 { background: #81c784; color: white; }
+  .heatmap-day.level-3 { background: #4caf50; color: white; }
+  .heatmap-day.level-4 { background: #2e7d32; color: white; }
+  .heatmap-day.today { box-shadow: 0 0 0 3px var(--accent); }
+
+  .progress-container {
+    background: #e8e4dc;
+    border-radius: 50px;
+    height: 12px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    transition: width 0.6s ease;
+  }
+
+  .session-list {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .session-list::-webkit-scrollbar { width: 6px; }
+  .session-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .session-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    background: white;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .session-item:hover { border-color: var(--primary-light); }
+  .session-date {
+    min-width: 70px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+  }
+  .session-date .day { font-size: 1.2rem; font-weight: 900; color: var(--primary); }
+  .session-content { flex: 1; }
+  .session-title { font-weight: 700; font-size: 0.9rem; }
+  .session-meta { font-size: 0.78rem; color: var(--text-light); }
+  .session-badge {
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .badge-juz { background: #e3f2fd; color: var(--info); }
+  .badge-quarter { background: #fff3e0; color: var(--warning); }
+  .badge-surah { background: #e8f5e9; color: var(--success); }
+
+  .btn {
+    padding: 14px 32px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    box-shadow: 0 4px 15px rgba(13,107,78,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,107,78,0.4); }
+  .btn-secondary {
+    background: white;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+  }
+  .btn-secondary:hover { background: rgba(13,107,78,0.06); }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+
+  .report-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: white;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .filter-chip:hover { border-color: var(--primary); }
+  .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 160px;
+    padding: 10px 0;
+    margin-top: 10px;
+  }
+  .chart-bar {
+    flex: 1;
+    min-width: 20px;
+    background: linear-gradient(to top, var(--primary), var(--primary-light));
+    border-radius: 6px 6px 0 0;
+    transition: all 0.4s;
+    position: relative;
+    cursor: pointer;
+  }
+  .chart-bar:hover { opacity: 0.8; }
+  .chart-bar-label {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    color: var(--text-light);
+    white-space: nowrap;
+  }
+  .chart-bar-value {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .streak-box {
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+  }
+  .streak-number {
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .streak-label { font-size: 1rem; font-weight: 600; margin-top: 4px; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.3s ease;
+    position: relative;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; }
+  .modal-close {
+    position: absolute;
+    top: 16px; left: 16px;
+    background: none; border: none;
+    font-size: 1.5rem; cursor: pointer;
+    color: var(--text-light);
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; color: var(--text-light); }
+  .form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--primary); }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .tooltip {
+    position: absolute;
+    background: var(--text);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 100;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: var(--text);
+  }
+  .heatmap-day:hover .tooltip { opacity: 1; }
+
+  @media (max-width: 600px) {
+    .mode-selector { grid-template-columns: 1fr; }
+    .range-row { grid-template-columns: 1fr; }
+    .range-arrow { display: none; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .header h1 { font-size: 1.4rem; }
+    .container { padding: 12px; }
+    .card { padding: 16px; }
+  }
+
+  @media print {
+    .nav-tabs, .btn-group, .modal-overlay { display: none !important; }
+    .section { display: block !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📖 مراقب التكرار القرآني</h1>
+  <p>تتبع تكرارك اليومي للقرآن الكريم — بالأجزاء، الأرباع، أو السور</p>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" data-tab="tracker" onclick="switchTab('tracker')">
+    <span>📝</span> تسجيل التكرار
+  </div>
+  <div class="nav-tab" data-tab="dashboard" onclick="switchTab('dashboard')">
+    <span>📊</span> لوحة التحكم
+  </div>
+  <div class="nav-tab" data-tab="calendar" onclick="switchTab('calendar')">
+    <span>📅</span> التقويم
+  </div>
+  <div class="nav-tab" data-tab="report" onclick="switchTab('report')">
+    <span>📋</span> التقارير
+  </div>
+  <div class="nav-tab" data-tab="users" onclick="switchTab('users')">
+    <span>👥</span> المستعملون
+  </div>
+</div>
+
+<div class="container">
+
+<!-- TRACKER -->
+<div id="tracker" class="section active">
+  <div class="card">
+    <div class="card-title"><span class="icon">👤</span> اختر المستعمل</div>
+    <div class="user-selector" id="userSelector"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">⚙️</span> طريقة التكرار</div>
+    <div class="mode-selector">
+      <div class="mode-btn active" data-mode="juz" onclick="setMode('juz')">
+        <span class="mode-icon">📚</span>
+        <span class="mode-label">بالأجزاء</span>
+        <span class="mode-desc">من جزء إلى جزء</span>
+      </div>
+      <div class="mode-btn" data-mode="quarter" onclick="setMode('quarter')">
+        <span class="mode-icon">🔢</span>
+        <span class="mode-label">بالأرباع</span>
+        <span class="mode-desc">من ربع إلى ربع</span>
+      </div>
+      <div class="mode-btn" data-mode="surah" onclick="setMode('surah')">
+        <span class="mode-icon">📖</span>
+        <span class="mode-label">بالسور</span>
+        <span class="mode-desc">من سورة إلى سورة</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🎯</span> نطاق التكرار</div>
+    <div class="range-row">
+      <div>
+        <div class="range-label">من</div>
+        <select class="range-select" id="fromSelect"></select>
+      </div>
+      <div class="range-arrow">⬅️</div>
+      <div>
+        <div class="range-label">إلى</div>
+        <select class="range-select" id="toSelect"></select>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="logSession()">
+        ✅ سجّل جلسة التكرار
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span> ملخص اليوم</div>
+    <div class="stats-grid" id="todayStats"></div>
+    <div class="session-list" id="todaySessions"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+  <div class="streak-box">
+    <div class="streak-number" id="streakNumber">0</div>
+    <div class="streak-label">🔥 أيام متتالية في التكرار</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span> إحصائيات عامة</div>
+    <div class="stats-grid" id="overallStats"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📈</span> تقدم الأجزاء</div>
+    <div id="juzProgress"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🕐</span> آخر الجلسات</div>
+    <div class="session-list" id="recentSessions"></div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div id="calendar" class="section">
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span> خريطة التكرار اليومي</div>
+    <p style="color:var(--text-light); font-size:0.85rem; margin-bottom:12px;">
+      كل مربع يمثل يوماً — اللون الأخضر الداكن = تكرار أكثر
+    </p>
+    <div class="heatmap" id="calendarHeatmap"></div>
+    <div style="display:flex; gap:16px; margin-top:20px; justify-content:center; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-light);">
+        <div style="width:16px;height:16px;border-radius:4px;background:#e8e4dc;"></div> لم يُسجل
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-light);">
+        <div style="width:16px;height:16px;border-radius:4px;background:#c8e6c9;"></div> قليل
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-light);">
+        <div style="width:16px;height:16px;border-radius:4px;background:#81c784;"></div> متوسط
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-light);">
+        <div style="width:16px;height:16px;border-radius:4px;background:#4caf50;"></div> جيد
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-light);">
+        <div style="width:16px;height:16px;border-radius:4px;background:#2e7d32;"></div> ممتاز
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="section">
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span> كشف التكرار</div>
+
+    <div class="report-filters">
+      <div class="filter-chip active" onclick="setReportPeriod('week')">أسبوعي</div>
+      <div class="filter-chip" onclick="setReportPeriod('month')">شهري</div>
+      <div class="filter-chip" onclick="setReportPeriod('year')">سنوي</div>
+      <div class="filter-chip" onclick="setReportPeriod('all')">الكل</div>
+    </div>
+
+    <div class="stats-grid" id="reportStats"></div>
+
+    <div style="margin-top:20px;">
+      <div style="font-weight:700; margin-bottom:10px; color:var(--primary-dark);">📊 توزيع التكرار حسب الفترة</div>
+      <div class="chart-bars" id="reportChart"></div>
+    </div>
+
+    <div style="margin-top:20px;">
+      <div style="font-weight:700; margin-bottom:10px; color:var(--primary-dark);">📋 تفاصيل الجلسات</div>
+      <div class="session-list" id="reportSessions"></div>
+    </div>
+
+    <div class="btn-group" style="margin-top:20px;">
+      <button class="btn btn-secondary" onclick="window.print()">🖨️ طباعة الكشف</button>
+      <button class="btn btn-primary" onclick="exportReport()">💾 تصدير CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- USERS -->
+<div id="users" class="section">
+  <div class="card">
+    <div class="card-title"><span class="icon">👥</span> إدارة المستعملين</div>
+    <div id="usersList"></div>
+    <div class="btn-group" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="showAddUserModal()">➕ إضافة مستعمل جديد</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span> مقارنة المستعملين</div>
+    <div id="usersComparison"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <button class="modal-close" onclick="hideAddUserModal()">&times;</button>
+    <div class="modal-title">➕ إضافة مستعمل جديد</div>
+    <div class="form-group">
+      <label class="form-label">الاسم</label>
+      <input type="text" class="form-input" id="newUserName" placeholder="مثال: أحمد">
+    </div>
+    <div class="form-group">
+      <label class="form-label">اللون (اختياري)</label>
+      <input type="color" class="form-input" id="newUserColor" value="#0d6b4e" style="height:44px; padding:4px;">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="addUser()">إضافة</button>
+      <button class="btn btn-secondary" onclick="hideAddUserModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+
+const SURAHS = [
+  {n:1, name:"الفاتحة", juz:1, ayat:7},
+  {n:2, name:"البقرة", juz:1, ayat:286},
+  {n:3, name:"آل عمران", juz:3, ayat:200},
+  {n:4, name:"النساء", juz:4, ayat:176},
+  {n:5, name:"المائدة", juz:6, ayat:120},
+  {n:6, name:"الأنعام", juz:7, ayat:165},
+  {n:7, name:"الأعراف", juz:8, ayat:206},
+  {n:8, name:"الأنفال", juz:9, ayat:75},
+  {n:9, name:"التوبة", juz:10, ayat:129},
+  {n:10, name:"يونس", juz:11, ayat:109},
+  {n:11, name:"هود", juz:11, ayat:123},
+  {n:12, name:"يوسف", juz:12, ayat:111},
+  {n:13, name:"الرعد", juz:13, ayat:43},
+  {n:14, name:"إبراهيم", juz:13, ayat:52},
+  {n:15, name:"الحجر", juz:14, ayat:99},
+  {n:16, name:"النحل", juz:14, ayat:128},
+  {n:17, name:"الإسراء", juz:15, ayat:111},
+  {n:18, name:"الكهف", juz:15, ayat:110},
+  {n:19, name:"مريم", juz:16, ayat:98},
+  {n:20, name:"طه", juz:16, ayat:135},
+  {n:21, name:"الأنبياء", juz:17, ayat:112},
+  {n:22, name:"الحج", juz:17, ayat:78},
+  {n:23, name:"المؤمنون", juz:18, ayat:118},
+  {n:24, name:"النور", juz:18, ayat:64},
+  {n:25, name:"الفرقان", juz:18, ayat:77},
+  {n:26, name:"الشعراء", juz:19, ayat:227},
+  {n:27, name:"النمل", juz:19, ayat:93},
+  {n:28, name:"القصص", juz:20, ayat:88},
+  {n:29, name:"العنكبوت", juz:20, ayat:69},
+  {n:30, name:"الروم", juz:21, ayat:60},
+  {n:31, name:"لقمان", juz:21, ayat:34},
+  {n:32, name:"السجدة", juz:21, ayat:30},
+  {n:33, name:"الأحزاب", juz:21, ayat:73},
+  {n:34, name:"سبأ", juz:22, ayat:54},
+  {n:35, name:"فاطر", juz:22, ayat:45},
+  {n:36, name:"يس", juz:22, ayat:83},
+  {n:37, name:"الصافات", juz:23, ayat:182},
+  {n:38, name:"ص", juz:23, ayat:88},
+  {n:39, name:"الزمر", juz:23, ayat:75},
+  {n:40, name:"غافر", juz:24, ayat:85},
+  {n:41, name:"فصلت", juz:24, ayat:54},
+  {n:42, name:"الشورى", juz:25, ayat:53},
+  {n:43, name:"الزخرف", juz:25, ayat:89},
+  {n:44, name:"الدخان", juz:25, ayat:59},
+  {n:45, name:"الجاثية", juz:25, ayat:37},
+  {n:46, name:"الأحقاف", juz:26, ayat:35},
+  {n:47, name:"محمد", juz:26, ayat:38},
+  {n:48, name:"الفتح", juz:26, ayat:29},
+  {n:49, name:"الحجرات", juz:26, ayat:18},
+  {n:50, name:"ق", juz:26, ayat:45},
+  {n:51, name:"الذاريات", juz:26, ayat:60},
+  {n:52, name:"الطور", juz:27, ayat:49},
+  {n:53, name:"النجم", juz:27, ayat:62},
+  {n:54, name:"القمر", juz:27, ayat:55},
+  {n:55, name:"الرحمن", juz:27, ayat:78},
+  {n:56, name:"الواقعة", juz:27, ayat:96},
+  {n:57, name:"الحديد", juz:27, ayat:29},
+  {n:58, name:"المجادلة", juz:28, ayat:22},
+  {n:59, name:"الحشر", juz:28, ayat:24},
+  {n:60, name:"الممتحنة", juz:28, ayat:13},
+  {n:61, name:"الصف", juz:28, ayat:14},
+  {n:62, name:"الجمعة", juz:28, ayat:11},
+  {n:63, name:"المنافقون", juz:28, ayat:11},
+  {n:64, name:"التغابن", juz:28, ayat:18},
+  {n:65, name:"الطلاق", juz:28, ayat:12},
+  {n:66, name:"التحريم", juz:28, ayat:12},
+  {n:67, name:"الملك", juz:29, ayat:30},
+  {n:68, name:"القلم", juz:29, ayat:52},
+  {n:69, name:"الحاقة", juz:29, ayat:52},
+  {n:70, name:"المعارج", juz:29, ayat:44},
+  {n:71, name:"نوح", juz:29, ayat:28},
+  {n:72, name:"الجن", juz:29, ayat:28},
+  {n:73, name:"المزمل", juz:29, ayat:20},
+  {n:74, name:"المدثر", juz:29, ayat:56},
+  {n:75, name:"القيامة", juz:29, ayat:40},
+  {n:76, name:"الإنسان", juz:29, ayat:31},
+  {n:77, name:"المرسلات", juz:29, ayat:50},
+  {n:78, name:"النبأ", juz:30, ayat:40},
+  {n:79, name:"النازعات", juz:30, ayat:46},
+  {n:80, name:"عبس", juz:30, ayat:42},
+  {n:81, name:"التكوير", juz:30, ayat:29},
+  {n:82, name:"الانفطار", juz:30, ayat:19},
+  {n:83, name:"المطففين", juz:30, ayat:36},
+  {n:84, name:"الانشقاق", juz:30, ayat:25},
+  {n:85, name:"البروج", juz:30, ayat:22},
+  {n:86, name:"الطارق", juz:30, ayat:17},
+  {n:87, name:"الأعلى", juz:30, ayat:19},
+  {n:88, name:"الغاشية", juz:30, ayat:26},
+  {n:89, name:"الفجر", juz:30, ayat:30},
+  {n:90, name:"البلد", juz:30, ayat:20},
+  {n:91, name:"الشمس", juz:30, ayat:15},
+  {n:92, name:"الليل", juz:30, ayat:21},
+  {n:93, name:"الضحى", juz:30, ayat:11},
+  {n:94, name:"الشرح", juz:30, ayat:8},
+  {n:95, name:"التين", juz:30, ayat:8},
+  {n:96, name:"العلق", juz:30, ayat:19},
+  {n:97, name:"القدر", juz:30, ayat:5},
+  {n:98, name:"البينة", juz:30, ayat:8},
+  {n:99, name:"الزلزلة", juz:30, ayat:8},
+  {n:100, name:"العاديات", juz:30, ayat:11},
+  {n:101, name:"القارعة", juz:30, ayat:11},
+  {n:102, name:"التكاثر", juz:30, ayat:8},
+  {n:103, name:"العصر", juz:30, ayat:3},
+  {n:104, name:"الهمزة", juz:30, ayat:9},
+  {n:105, name:"الفيل", juz:30, ayat:5},
+  {n:106, name:"قريش", juz:30, ayat:4},
+  {n:107, name:"الماعون", juz:30, ayat:7},
+  {n:108, name:"الكوثر", juz:30, ayat:3},
+  {n:109, name:"الكافرون", juz:30, ayat:6},
+  {n:110, name:"النصر", juz:30, ayat:3},
+  {n:111, name:"المسد", juz:30, ayat:5},
+  {n:112, name:"الإخلاص", juz:30, ayat:4},
+  {n:113, name:"الفلق", juz:30, ayat:5},
+  {n:114, name:"الناس", juz:30, ayat:6}
+];
+
+function getQuarterName(q) {
+  const j = Math.ceil(q / 4);
+  const r = ((q - 1) % 4) + 1;
+  const rName = ['الأول', 'الثاني', 'الثالث', 'الرابع'][r - 1];
+  return `الجزء ${j} — الربع ${rName}`;
+}
+
+let users = [
+  { id: 'u1', name: 'أنا', color: '#0d6b4e', created: new Date().toISOString() },
+  { id: 'u2', name: 'ابني', color: '#1565c0', created: new Date().toISOString() },
+  { id: 'u3', name: 'بنيتي', color: '#c62828', created: new Date().toISOString() },
+  { id: 'u4', name: 'زوجتي', color: '#f57c00', created: new Date().toISOString() }
+];
+
+let currentUser = 'u1';
+let currentMode = 'juz';
+let sessions = [];
+let reportPeriod = 'week';
+
+// ==================== INIT ====================
+
+function init() {
+  loadData();
+  renderUserSelector();
+  renderRangeSelectors();
+  renderTodayStats();
+  renderTodaySessions();
+  renderDashboard();
+  renderCalendar();
+  renderReport();
+  renderUsers();
+}
+
+function loadData() {
+  try {
+    const savedUsers = localStorage.getItem('quran_tracker_users');
+    const savedSessions = localStorage.getItem('quran_tracker_sessions');
+    if (savedUsers) users = JSON.parse(savedUsers);
+    if (savedSessions) sessions = JSON.parse(savedSessions);
+  } catch(e) {}
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('quran_tracker_users', JSON.stringify(users));
+    localStorage.setItem('quran_tracker_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+
+// ==================== TABS ====================
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(tab).classList.add('active');
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'report') renderReport();
+  if (tab === 'users') renderUsers();
+}
+
+// ==================== USER SELECTOR ====================
+
+function renderUserSelector() {
+  const el = document.getElementById('userSelector');
+  el.innerHTML = users.map(u => `
+    <div class="user-chip ${u.id === currentUser ? 'active' : ''}" onclick="selectUser('${u.id}')">
+      <div class="avatar" style="background:${u.color}20; color:${u.color};">${u.name.charAt(0)}</div>
+      ${u.name}
+    </div>
+  `).join('');
+}
+
+function selectUser(id) {
+  currentUser = id;
+  renderUserSelector();
+  renderTodayStats();
+  renderTodaySessions();
+  renderDashboard();
+  renderCalendar();
+  renderReport();
+}
+
+// ==================== MODE ====================
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.mode-btn[data-mode="${mode}"]`).classList.add('active');
+  renderRangeSelectors();
+}
+
+// ==================== RANGE SELECTORS ====================
+
+function renderRangeSelectors() {
+  const fromSel = document.getElementById('fromSelect');
+  const toSel = document.getElementById('toSelect');
+
+  let options = [];
+  if (currentMode === 'juz') {
+    for (let i = 1; i <= 30; i++) options.push({ val: i, text: `الجزء ${i}` });
+  } else if (currentMode === 'quarter') {
+    for (let i = 1; i <= 120; i++) options.push({ val: i, text: getQuarterName(i) });
+  } else {
+    SURAHS.forEach(s => options.push({ val: s.n, text: `سورة ${s.name}` }));
+  }
+
+  const buildOpts = (sel, selected) => {
+    sel.innerHTML = options.map(o => `<option value="${o.val}" ${o.val === selected ? 'selected' : ''}>${o.text}</option>`).join('');
+  };
+
+  const fromVal = parseInt(fromSel.value) || options[0].val;
+  const toVal = parseInt(toSel.value) || options[options.length - 1].val;
+
+  buildOpts(fromSel, fromVal);
+  buildOpts(toSel, toVal);
+}
+
+// ==================== LOG SESSION ====================
+
+function logSession() {
+  const fromVal = parseInt(document.getElementById('fromSelect').value);
+  const toVal = parseInt(document.getElementById('toSelect').value);
+
+  if (fromVal > toVal) {
+    alert('⚠️ قيمة "من" يجب أن تكون أصغر من أو تساوي "إلى"');
+    return;
+  }
+
+  const session = {
+    id: Date.now().toString(),
+    userId: currentUser,
+    mode: currentMode,
+    from: fromVal,
+    to: toVal,
+    date: new Date().toISOString(),
+    dateKey: new Date().toISOString().split('T')[0]
+  };
+
+  sessions.push(session);
+  saveData();
+
+  const modeName = { juz: 'جزء', quarter: 'ربع', surah: 'سورة' }[currentMode];
+  const fromText = document.getElementById('fromSelect').options[document.getElementById('fromSelect').selectedIndex].text;
+  const toText = document.getElementById('toSelect').options[document.getElementById('toSelect').selectedIndex].text;
+
+  alert(`✅ تم تسجيل جلسة التكرار بنجاح!\n\n${fromText} ⬅️ ${toText}\n\nبارك الله فيك في تكرارك 🌟`);
+
+  renderTodayStats();
+  renderTodaySessions();
+  renderDashboard();
+  renderCalendar();
+  renderReport();
+}
+
+// ==================== TODAY STATS ====================
+
+function getUserSessions(userId) {
+  return sessions.filter(s => s.userId === userId);
+}
+
+function getTodaySessions(userId) {
+  const today = new Date().toISOString().split('T')[0];
+  return getUserSessions(userId).filter(s => s.dateKey === today);
+}
+
+function renderTodayStats() {
+  const todaySess = getTodaySessions(currentUser);
+  const totalItems = todaySess.reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+
+  const juzCount = todaySess.filter(s => s.mode === 'juz').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const quarterCount = todaySess.filter(s => s.mode === 'quarter').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const surahCount = todaySess.filter(s => s.mode === 'surah').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+
+  document.getElementById('todayStats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-value">${todaySess.length}</div>
+      <div class="stat-label">جلسات اليوم</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${juzCount}</div>
+      <div class="stat-label">أجزاء</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${quarterCount}</div>
+      <div class="stat-label">أرباع</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${surahCount}</div>
+      <div class="stat-label">سور</div>
+    </div>
+  `;
+}
+
+function renderTodaySessions() {
+  const todaySess = getTodaySessions(currentUser).sort((a, b) => b.date.localeCompare(a.date));
+  const el = document.getElementById('todaySessions');
+
+  if (todaySess.length === 0) {
+    el.innerHTML = '<div style="text-align:center; color:var(--text-light); padding:20px;">لم تسجل أي جلسة اليوم بعد 🌙</div>';
+    return;
+  }
+
+  el.innerHTML = todaySess.map(s => {
+    const modeLabel = { juz: 'جزء', quarter: 'ربع', surah: 'سورة' }[s.mode];
+    const badgeClass = { juz: 'badge-juz', quarter: 'badge-quarter', surah: 'badge-surah' }[s.mode];
+    const fromText = getItemName(s.mode, s.from);
+    const toText = getItemName(s.mode, s.to);
+    const time = new Date(s.date).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+    return `
+      <div class="session-item">
+        <div class="session-date">
+          <div class="day">${time}</div>
+        </div>
+        <div class="session-content">
+          <div class="session-title">${fromText} ⬅️ ${toText}</div>
+          <div class="session-meta">عدد: ${s.to - s.from + 1} ${modeLabel}</div>
+        </div>
+        <div class="session-badge ${badgeClass}">${modeLabel}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getItemName(mode, val) {
+  if (mode === 'juz') return `الجزء ${val}`;
+  if (mode === 'quarter') return getQuarterName(val);
+  const surah = SURAHS.find(s => s.n === val);
+  return surah ? `سورة ${surah.name}` : `سورة ${val}`;
+}
+
+// ==================== DASHBOARD ====================
+
+function renderDashboard() {
+  const userSess = getUserSessions(currentUser);
+
+  // Streak
+  const streak = calculateStreak(userSess);
+  document.getElementById('streakNumber').textContent = streak;
+
+  // Overall stats
+  const totalSessions = userSess.length;
+  const totalJuz = userSess.filter(s => s.mode === 'juz').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const totalQuarters = userSess.filter(s => s.mode === 'quarter').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const totalSurahs = userSess.filter(s => s.mode === 'surah').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const uniqueDays = new Set(userSess.map(s => s.dateKey)).size;
+
+  document.getElementById('overallStats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-value">${totalSessions}</div>
+      <div class="stat-label">إجمالي الجلسات</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalJuz}</div>
+      <div class="stat-label">إجمالي الأجزاء</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalQuarters}</div>
+      <div class="stat-label">إجمالي الأرباع</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalSurahs}</div>
+      <div class="stat-label">إجمالي السور</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${uniqueDays}</div>
+      <div class="stat-label">أيام نشطة</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${streak}</div>
+      <div class="stat-label">أيام متتالية</div>
+    </div>
+  `;
+
+  // Juz progress
+  const juzCounts = {};
+  for (let i = 1; i <= 30; i++) juzCounts[i] = 0;
+  userSess.filter(s => s.mode === 'juz').forEach(s => {
+    for (let i = s.from; i <= s.to; i++) juzCounts[i]++;
+  });
+
+  document.getElementById('juzProgress').innerHTML = Object.entries(juzCounts).map(([j, count]) => {
+    const pct = Math.min(count * 10, 100);
+    return `
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <div style="min-width:60px; font-weight:600; font-size:0.85rem;">الجزء ${j}</div>
+        <div class="progress-container" style="flex:1;">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div style="min-width:40px; text-align:left; font-size:0.8rem; color:var(--text-light);">${count}x</div>
+      </div>
+    `;
+  }).join('');
+
+  // Recent sessions
+  const recent = [...userSess].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+  document.getElementById('recentSessions').innerHTML = recent.map(s => {
+    const modeLabel = { juz: 'جزء', quarter: 'ربع', surah: 'سورة' }[s.mode];
+    const badgeClass = { juz: 'badge-juz', quarter: 'badge-quarter', surah: 'badge-surah' }[s.mode];
+    const d = new Date(s.date);
+    const day = d.getDate();
+    const month = d.toLocaleDateString('ar-SA', { month: 'short' });
+    const fromText = getItemName(s.mode, s.from);
+    const toText = getItemName(s.mode, s.to);
+
+    return `
+      <div class="session-item">
+        <div class="session-date">
+          <div class="day">${day}</div>
+          <div>${month}</div>
+        </div>
+        <div class="session-content">
+          <div class="session-title">${fromText} ⬅️ ${toText}</div>
+          <div class="session-meta">${s.to - s.from + 1} ${modeLabel}</div>
+        </div>
+        <div class="session-badge ${badgeClass}">${modeLabel}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function calculateStreak(userSess) {
+  if (userSess.length === 0) return 0;
+  const dates = [...new Set(userSess.map(s => s.dateKey))].sort().reverse();
+  if (dates.length === 0) return 0;
+
+  const today = new Date().toISOString().split('T')[0];
+  const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+  if (dates[0] !== today && dates[0] !== yesterday) return 0;
+
+  let streak = 1;
+  for (let i = 1; i < dates.length; i++) {
+    const prev = new Date(dates[i - 1]);
+    const curr = new Date(dates[i]);
+    const diff = (prev - curr) / 86400000;
+    if (diff === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+// ==================== CALENDAR ====================
+
+function renderCalendar() {
+  const userSess = getUserSessions(currentUser);
+  const dayCounts = {};
+  userSess.forEach(s => {
+    dayCounts[s.dateKey] = (dayCounts[s.dateKey] || 0) + (s.to - s.from + 1);
+  });
+
+  const days = [];
+  const today = new Date();
+  for (let i = 34; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+
+  const dayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  let html = '';
+  dayNames.forEach(dn => {
+    html += `<div style="text-align:center; font-size:0.7rem; color:var(--text-light); font-weight:600; padding-bottom:4px;">${dn}</div>`;
+  });
+
+  const firstDay = days[0].getDay();
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div class="heatmap-day empty"></div>';
+  }
+
+  days.forEach(d => {
+    const dateKey = d.toISOString().split('T')[0];
+    const count = dayCounts[dateKey] || 0;
+    const isToday = dateKey === today.toISOString().split('T')[0];
+    let level = 0;
+    if (count >= 15) level = 4;
+    else if (count >= 8) level = 3;
+    else if (count >= 4) level = 2;
+    else if (count >= 1) level = 1;
+
+    const dayNum = d.getDate();
+    html += `
+      <div class="heatmap-day level-${level} ${isToday ? 'today' : ''}">
+        ${dayNum}
+        <div class="tooltip">${count > 0 ? count + ' عنصر' : 'لا يوجد تكرار'}</div>
+      </div>
+    `;
+  });
+
+  document.getElementById('calendarHeatmap').innerHTML = html;
+}
+
+// ==================== REPORT ====================
+
+function setReportPeriod(period) {
+  reportPeriod = period;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  renderReport();
+}
+
+function renderReport() {
+  const userSess = getUserSessions(currentUser);
+  const now = new Date();
+  let filtered = [];
+
+  if (reportPeriod === 'week') {
+    const weekAgo = new Date(now.getTime() - 7 * 86400000);
+    filtered = userSess.filter(s => new Date(s.date) >= weekAgo);
+  } else if (reportPeriod === 'month') {
+    const monthAgo = new Date(now.getTime() - 30 * 86400000);
+    filtered = userSess.filter(s => new Date(s.date) >= monthAgo);
+  } else if (reportPeriod === 'year') {
+    const yearAgo = new Date(now.getTime() - 365 * 86400000);
+    filtered = userSess.filter(s => new Date(s.date) >= yearAgo);
+  } else {
+    filtered = userSess;
+  }
+
+  const totalSessions = filtered.length;
+  const totalJuz = filtered.filter(s => s.mode === 'juz').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const totalQuarters = filtered.filter(s => s.mode === 'quarter').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const totalSurahs = filtered.filter(s => s.mode === 'surah').reduce((sum, s) => sum + (s.to - s.from + 1), 0);
+  const uniqueDays = new Set(filtered.map(s => s.dateKey)).size;
+
+  document.getElementById('reportStats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-value">${totalSessions}</div>
+      <div class="stat-label">الجلسات</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalJuz}</div>
+      <div class="stat-label">الأجزاء</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalQuarters}</div>
+      <div class="stat-label">الأرباع</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalSurahs}</div>
+      <div class="stat-label">السور</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${uniqueDays}</div>
+      <div class="stat-label">أيام نشطة</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">${totalSessions > 0 ? Math.round(totalSessions / Math.max(uniqueDays, 1) * 10) / 10 : 0}</div>
+      <div class="stat-label">متوسط الجلسات/يوم</div>
+    </div>
+  `;
+
+  const dayCounts = {};
+  filtered.forEach(s => {
+    dayCounts[s.dateKey] = (dayCounts[s.dateKey] || 0) + (s.to - s.from + 1);
+  });
+
+  const sortedDays = Object.entries(dayCounts).sort((a, b) => a[0].localeCompare(b[0]));
+  const maxCount = Math.max(...Object.values(dayCounts), 1);
+
+  document.getElementById('reportChart').innerHTML = sortedDays.map(([date, count]) => {
+    const d = new Date(date);
+    const label = d.getDate() + '/' + (d.getMonth() + 1);
+    const height = Math.round((count / maxCount) * 100);
+    return `
+      <div class="chart-bar" style="height:${height}%">
+        <div class="chart-bar-value">${count}</div>
+        <div class="chart-bar-label">${label}</div>
+      </div>
+    `;
+  }).join('');
+
+  const reportSess = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('reportSessions').innerHTML = reportSess.map(s => {
+    const modeLabel = { juz: 'جزء', quarter: 'ربع', surah: 'سورة' }[s.mode];
+    const badgeClass = { juz: 'badge-juz', quarter: 'badge-quarter', surah: 'badge-surah' }[s.mode];
+    const d = new Date(s.date);
+    const day = d.getDate();
+    const month = d.toLocaleDateString('ar-SA', { month: 'short' });
+    const fromText = getItemName(s.mode, s.from);
+    const toText = getItemName(s.mode, s.to);
+
+    return `
+      <div class="session-item">
+        <div class="session-date">
+          <div class="day">${day}</div>
+          <div>${month}</div>
+        </div>
+        <div class="session-content">
+          <div class="session-title">${fromText} ⬅️ ${toText}</div>
+          <div class="session-meta">${s.to - s.from + 1} ${modeLabel}</div>
+        </div>
+        <div class="session-badge ${badgeClass}">${modeLabel}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function exportReport() {
+  const userSess = getUserSessions(currentUser);
+  let csv = 'التاريخ,الوقت,النوع,من,إلى,العدد\n';
+  userSess.forEach(s => {
+    const d = new Date(s.date);
+    const date = d.toLocaleDateString('ar-SA');
+    const time = d.toLocaleTimeString('ar-SA');
+    const mode = { juz: 'جزء', quarter: 'ربع', surah: 'سورة' }[s.mode];
+    const fromText = getItemName(s.mode, s.from);
+    const toText = getItemName(s.mode, s.to);
+    csv += `${date},${time},${mode},${fromText},${toText},${s.to - s.from + 1}\n`;
+  });
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `تقرير_التكرار_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
+}
+
+// ==================== USERS ====================
+
+function renderUsers() {
+  const el = document.getElementById('usersList');
+  el.innerHTML = users.map(u => {
+    const uSess = getUserSessions(u.id);
+    const total = uSess.length;
+    const days = new Set(uSess.map(s => s.dateKey)).size;
+    const streak = calculateStreak(uSess);
+
+    return `
+      <div style="display:flex; align-items:center; gap:12px; padding:12px; background:white; border-radius:12px; border:1px solid var(--border); margin-bottom:10px;">
+        <div style="width:44px; height:44px; border-radius:50%; background:${u.color}20; color:${u.color}; display:flex; align-items:center; justify-content:center; font-size:1.2rem; font-weight:700;">${u.name.charAt(0)}</div>
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:1rem;">${u.name}</div>
+          <div style="font-size:0.8rem; color:var(--text-light);">${total} جلسة · ${days} يوم نشط · ${streak} يوم متتالي</div>
+        </div>
+        <button class="btn btn-secondary" style="padding:8px 16px; font-size:0.85rem;" onclick="deleteUser('${u.id}')">🗑️ حذف</button>
+      </div>
+    `;
+  }).join('');
+
+  // Comparison
+  const compEl = document.getElementById('usersComparison');
+  const maxSess = Math.max(...users.map(u => getUserSessions(u.id).length), 1);
+
+  compEl.innerHTML = users.map(u => {
+    const uSess = getUserSessions(u.id);
+    const total = uSess.length;
+    const pct = Math.round((total / maxSess) * 100);
+    const days = new Set(uSess.map(s => s.dateKey)).size;
+    const streak = calculateStreak(uSess);
+
+    return `
+      <div style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:12px; height:12px; border-radius:50%; background:${u.color};"></div>
+            <span style="font-weight:700;">${u.name}</span>
+          </div>
+          <span style="font-size:0.85rem; color:var(--text-light);">${total} جلسة · ${days} يوم · 🔥 ${streak}</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-fill" style="width:${pct}%; background:linear-gradient(90deg, ${u.color}, ${u.color}aa);"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showAddUserModal() {
+  document.getElementById('addUserModal').classList.add('active');
+}
+
+function hideAddUserModal() {
+  document.getElementById('addUserModal').classList.remove('active');
+  document.getElementById('newUserName').value = '';
+}
+
+function addUser() {
+  const name = document.getElementById('newUserName').value.trim();
+  const color = document.getElementById('newUserColor').value;
+  if (!name) {
+    alert('⚠️ الرجاء إدخال اسم المستعمل');
+    return;
+  }
+
+  const id = 'u' + Date.now();
+  users.push({ id, name, color, created: new Date().toISOString() });
+  saveData();
+  hideAddUserModal();
+  renderUsers();
+  renderUserSelector();
+}
+
+function deleteUser(id) {
+  if (users.length <= 1) {
+    alert('⚠️ لا يمكن حذف آخر مستعمل');
+    return;
+  }
+  if (!confirm('هل أنت متأكد من حذف هذا المستعمل وجميع بياناته؟')) return;
+
+  users = users.filter(u => u.id !== id);
+  sessions = sessions.filter(s => s.userId !== id);
+  if (currentUser === id) currentUser = users[0].id;
+  saveData();
+  renderUsers();
+  renderUserSelector();
+  renderTodayStats();
+  renderTodaySessions();
+  renderDashboard();
+  renderCalendar();
+  renderReport();
+}
+
+// ==================== START ====================
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
